@@ -1,0 +1,139 @@
+ABEG VERIFY
+===========
+
+Hackathon Project Report
+
+
+1. ONE-LINE PITCH
+-----------------
+Photo in, NAFDAC-verified verdict out — before you take it, Abeg Verify it.
+
+
+2. THE PROBLEM
+--------------
+Fake and unregistered drugs are a real worry in Nigeria. Most people buying
+medicine have no quick way to check if it is genuine. NAFDAC has a registry
+called the Greenbook, but few people know to use it, and checking means typing
+details by hand at the pharmacy counter. Checking a drug should be as easy as
+taking a photo.
+
+
+3. WHAT IT DOES
+---------------
+Abeg Verify lets a user snap a photo of a medicine pack. It then:
+
+1. Reads the label (product name, NAFDAC number, manufacturer, expiry date).
+2. Checks the details against NAFDAC's Greenbook.
+3. Looks for warning signs on the label, like mismatched details or an expired
+   date.
+4. Gives a clear verdict — Registered, Not found, or Suspicious — with reasons.
+5. Drafts a report the user can review and submit to NAFDAC.
+
+It never claims a drug is "fake" for certain. Counterfeiters can copy real
+registration numbers, so it reports what it found and lets the person decide.
+
+
+4. VERDICT MODEL
+----------------
+- Registered  : details match a record in the Greenbook and the pack is within
+                its expiry date.
+- Not found   : the NAFDAC number or product could not be found in the registry.
+- Suspicious  : a record exists but details do not match (name, manufacturer,
+                strength, pack size), or the expiry date has passed, or the
+                label shows signs of tampering.
+
+Every verdict is accompanied by reasons so the user can judge for themselves.
+Unknown or unreadable fields are reported as "unknown", never as "pass".
+
+
+5. HOW IT IS BUILT
+------------------
+- Frontend : React (Vite)
+- Backend  : Python (FastAPI)
+- AI       : Claude API (vision) to read the label and flag inconsistencies
+- Data     : NAFDAC Greenbook lookup
+
+The backend is a clean API with a registry layer, so more countries can be
+added later.
+
+
+6. DATA SOURCE — NAFDAC GREENBOOK (VERIFIED)
+--------------------------------------------
+The Greenbook is a Laravel application with a DataTables server-side API.
+
+Search endpoint (JSON):
+  GET https://greenbook.nafdac.gov.ng/
+      ?draw=1
+      &start=0
+      &length=10
+      &search[value]=<query>        (URL-encode the brackets: search%5Bvalue%5D)
+      &search_ingredient=<name>     (optional ingredient filter)
+
+Required headers:
+  X-Requested-With: XMLHttpRequest
+  Accept: application/json
+
+No cookies or CSRF token are required; the endpoint is stateless.
+
+Verified behaviour:
+  - search[value]=paracetamol -> 260 matches
+  - search[value]=B4-4561     -> exactly 1 match (NAFDAC reg. no. lookup works)
+  - search[value]=amoxicillin -> 257 matches
+  - Total registered products at time of check: 9,137
+
+Example:
+  curl -sS "https://greenbook.nafdac.gov.ng/?draw=1&start=0&length=5&search%5Bvalue%5D=B4-4561" -H "X-Requested-With: XMLHttpRequest" -H "Accept: application/json"
+
+Response shape (per row):
+  product_id, product_name, NAFDAC, strength, product_description, pack_size,
+  approval_date, expiry_date, status, atc, composition, smpc,
+  applicant{...}, manufacturer{...}, ingredient{...}, form{...}, route{...},
+  product_category{...}
+
+Product details page (HTML):
+  GET /products/details/{product_id}
+
+Other list pages (same DataTables pattern):
+  /productCategories, /atc-classification, /ingredients, /applicants,
+  /manufacturers
+
+
+7. MATCHING STRATEGY
+--------------------
+1. Use the NAFDAC registration number as the primary key.
+2. Fall back to fuzzy product name + manufacturer matching, and always show why
+   a record was matched.
+3. Compare pack details (manufacturer, strength, pack size, form) against the
+   registry record, because a copied number may belong to a different product.
+4. Treat unreadable or missing label fields as "unknown".
+5. Cache registry results to reduce load on the public registry and keep the app
+   fast at the pharmacy counter.
+
+
+8. RISKS AND MITIGATIONS
+------------------------
+- No official public API / terms of use: cache a snapshot, rate-limit requests,
+  attribute NAFDAC as the source, and confirm intended use with NAFDAC.
+- OCR errors (e.g. O vs 0): use the reg. number as the key and show confidence.
+- Copied registration numbers: compare full pack details, not just the number.
+- Privacy: do not store photos by default; store verdict provenance (registry
+  snapshot version) for auditability.
+- Liability: keep the "not medical advice; report, do not accuse" disclaimer
+  visible at all times.
+- Report abuse: require user review before submission and rate-limit reports.
+
+
+9. WHAT'S NEXT
+--------------
+- Support for more countries' registries.
+- Dashboards for pharmacies and distributors.
+- An API for health apps.
+
+
+10. DEMO FLOW
+-------------
+1. Open the app and take a photo of a medicine pack.
+2. Watch the label fields being extracted.
+3. See the Greenbook cross-check and the verdict with reasons.
+4. Review and submit the draft NAFDAC report.
+5. Show an "expired" and a "not found" example to prove the edge cases.

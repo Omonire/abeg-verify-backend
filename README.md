@@ -35,6 +35,37 @@ taking a photo.
 The backend is a clean API with a registry layer, so more countries can be
 added later.
 
+## Run the backend
+
+A Flask scaffold lives in `backend/`.
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate        # Windows
+pip install -r requirements-dev.txt
+cp .env.example .env
+python app.py                 # http://localhost:5000
+```
+
+Tests:
+
+```bash
+cd backend
+pytest
+```
+
+Endpoints:
+
+- `GET /health` — liveness check.
+- `GET /api/registry/search?q=<name-or-NAFDAC-no>` — raw Greenbook matches.
+- `POST /api/verify` — body `{"nafdac_number": "B4-4561", "label": {...}}` or
+  `{"product_name": "...", "label": {...}}`; returns a `registered`,
+  `not_found`, or `suspicious` verdict with reasons.
+
+The registry client is isolated in `backend/registry.py`, so other countries'
+registries can be added later.
+
 ## What's next
 
 - Support for more countries' registries

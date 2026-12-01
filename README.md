@@ -28,7 +28,7 @@ taking a photo.
 ## How it's built
 
 - **Frontend:** React (Vite)
-- **Backend:** Python with FastAPI
+- **Backend:** Python with Flask
 - **AI:** Claude API (vision) to read the label and flag inconsistencies
 - **Data:** NAFDAC Greenbook lookup
 

@@ -49,7 +49,7 @@ Unknown or unreadable fields are reported as "unknown", never as "pass".
 5. HOW IT IS BUILT
 ------------------
 - Frontend : React (Vite)
-- Backend  : Python (FastAPI)
+- Backend  : Python (Flask)
 - AI       : Claude API (vision) to read the label and flag inconsistencies
 - Data     : NAFDAC Greenbook lookup
 

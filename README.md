@@ -66,6 +66,16 @@ Endpoints:
 The registry client is isolated in `backend/registry.py`, so other countries'
 registries can be added later.
 
+### Live API on Vercel
+
+Deployed at **https://abeg-verify-backend.vercel.app**.
+
+- `api/index.py` exposes the Flask WSGI app.
+- `vercel.json` routes every request to the function.
+- The root `requirements.txt` feeds Vercel's Python builder.
+
+Pushing to `main` triggers a new production deployment.
+
 ## What's next
 
 - Support for more countries' registries

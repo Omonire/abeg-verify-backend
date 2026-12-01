@@ -72,7 +72,7 @@ class GreenbookClient:
         headers = {
             "Accept": "application/json",
             "X-Requested-With": "XMLHttpRequest",
-            "User-Agent": "AbegVerify/1.0 (+https://github.com/Omonire/abeg-verify)",
+            "User-Agent": "AbegVerify/1.0 (+https://github.com/Omonire/abeg-verify-backend)",
         }
 
         try:
